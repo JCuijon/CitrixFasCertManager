@@ -6,13 +6,21 @@
     .\Build-Exe.ps1                  # normal exe (shows the "not administrator" banner when not elevated)
     .\Build-Exe.ps1 -RequireAdmin    # exe that always asks for UAC elevation at start
     .\Build-Exe.ps1 -IconFile .\FasCertManager.ico
+    .\Build-Exe.ps1 -Version "0.3"
 #>
 param(
     [switch]$RequireAdmin,
     [string]$IconFile,
+    [Parameter(Mandatory = $true)][ValidateNotNullOrEmpty()][string]$Version,
     [string]$Source = (Join-Path $PSScriptRoot 'FasCertManager.ps1'),
-    [string]$Output = (Join-Path $PSScriptRoot 'FasCertManager.exe')
+    [string]$Output
 )
+
+if (-not $Version) {
+    $Output = Join-Path $PSScriptRoot "FasCertManager.exe"
+} else {
+    $Output = Join-Path $PSScriptRoot "FasCertManager_v$Version.exe"
+}
 
 if (-not (Get-Module -ListAvailable ps2exe)) {
     Install-Module ps2exe -Scope CurrentUser -Force
@@ -28,7 +36,7 @@ $p = @{
     Title       = 'Citrix FAS Certificate Manager'
     Product     = 'Citrix FAS Certificate Manager'
     Description = 'Manage Citrix FAS user certificates'
-    Version     = '1.0'
+    Version     = $Version
     Company     = "Curatec"
     Copyright   = "Copyright (c) 2026 Curatec. All rights reserved."
 }

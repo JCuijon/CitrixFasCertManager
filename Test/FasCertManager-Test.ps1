@@ -56,7 +56,7 @@ function Resolve-ServerName([string]$name) {
 }
 
 # --- server history (shown in the Connect dialog drop-down) ---
-$script:historyFile = Join-Path $env:APPDATA 'FasCertManager\servers.json'
+$script:historyFile = Join-Path $env:APPDATA 'CitrixFasCertManager\servers.json'
 $script:fasServers  = @()      # servers reported by Get-FasServer
 function Get-ServerHistory {
     try { if (Test-Path $script:historyFile) { return @((Get-Content $script:historyFile -Raw | ConvertFrom-Json) | Where-Object { $_ }) } } catch { }
@@ -111,6 +111,22 @@ $sharedResources = @'
   <SolidColorBrush x:Key="Text" Color="#111827"/>
   <SolidColorBrush x:Key="Muted" Color="#6B7280"/>
   <SolidColorBrush x:Key="Danger" Color="#DC2626"/>
+  <SolidColorBrush x:Key="DangerBg" Color="#DC2626"/>
+  <SolidColorBrush x:Key="Input" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="Hover" Color="#EEF2FF"/>
+  <SolidColorBrush x:Key="Sel" Color="#DBEAFE"/>
+  <SolidColorBrush x:Key="HeaderBg" Color="#F9FAFB"/>
+  <SolidColorBrush x:Key="GridLine" Color="#EEF0F3"/>
+  <SolidColorBrush x:Key="RowHover" Color="#F3F6FF"/>
+  <SolidColorBrush x:Key="Hint" Color="#9CA3AF"/>
+  <SolidColorBrush x:Key="ProgTrack" Color="#E5E7EB"/>
+  <SolidColorBrush x:Key="BannerBg" Color="#FFF7E0"/>
+  <SolidColorBrush x:Key="BannerBorder" Color="#F5C451"/>
+  <SolidColorBrush x:Key="BannerTitle" Color="#78350F"/>
+  <SolidColorBrush x:Key="BannerText" Color="#92400E"/>
+  <SolidColorBrush x:Key="BannerIcon" Color="#B45309"/>
+  <SolidColorBrush x:Key="EmptyIcon" Color="#D1D5DB"/>
+  <SolidColorBrush x:Key="Thumb" Color="#C4C9D2"/>
 
   <Style x:Key="Ico" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
@@ -119,9 +135,9 @@ $sharedResources = @'
   </Style>
 
   <Style x:Key="Btn" TargetType="Button">
-    <Setter Property="Background" Value="White"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="1"/>
     <Setter Property="Padding" Value="14,8"/>
     <Setter Property="FontSize" Value="13"/>
@@ -143,45 +159,49 @@ $sharedResources = @'
     </Setter>
   </Style>
   <Style x:Key="BtnPrimary" TargetType="Button" BasedOn="{StaticResource Btn}">
-    <Setter Property="Background" Value="{StaticResource Accent}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource Accent}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
     <Setter Property="Foreground" Value="White"/>
   </Style>
   <Style x:Key="BtnDanger" TargetType="Button" BasedOn="{StaticResource Btn}">
-    <Setter Property="Background" Value="{StaticResource Danger}"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Danger}"/>
+    <Setter Property="Background" Value="{DynamicResource DangerBg}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource DangerBg}"/>
     <Setter Property="Foreground" Value="White"/>
   </Style>
 
   <Style TargetType="TextBox">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
     <Setter Property="Padding" Value="10,8"/>
     <Setter Property="FontSize" Value="13"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
-          <Border x:Name="bd" Background="White" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+          <Border x:Name="bd" Background="{DynamicResource Input}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
   <Style TargetType="PasswordBox">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
     <Setter Property="Padding" Value="10,8"/>
     <Setter Property="FontSize" Value="13"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">
-          <Border x:Name="bd" Background="White" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
+          <Border x:Name="bd" Background="{DynamicResource Input}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
             <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -190,6 +210,7 @@ $sharedResources = @'
 
   <!-- editable drop-down: shows 5 rows, scrolls when there are more -->
   <Style TargetType="ComboBoxItem">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Height" Value="34"/>
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="Template">
@@ -199,23 +220,24 @@ $sharedResources = @'
             <ContentPresenter VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bd" Property="Background" Value="#EEF2FF"/></Trigger>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="#DBEAFE"/></Trigger>
+            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Sel}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
   <Style TargetType="ComboBox">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="MaxDropDownHeight" Value="178"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ComboBox">
           <Grid>
-            <Border x:Name="bd" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8"/>
+            <Border x:Name="bd" Background="{DynamicResource Input}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8"/>
             <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Margin="1,1,36,1" Padding="10,8" Background="Transparent"
-                     BorderThickness="0" VerticalContentAlignment="Center" FontSize="13" Foreground="{StaticResource Text}">
+                     BorderThickness="0" VerticalContentAlignment="Center" FontSize="13" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}">
               <TextBox.Template>
                 <ControlTemplate TargetType="TextBox"><ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/></ControlTemplate>
               </TextBox.Template>
@@ -225,7 +247,7 @@ $sharedResources = @'
               <ToggleButton.Template>
                 <ControlTemplate TargetType="ToggleButton">
                   <Border Background="Transparent">
-                    <TextBlock Style="{StaticResource Ico}" Text="&#xE70D;" FontSize="11" Foreground="{StaticResource Muted}" HorizontalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Ico}" Text="&#xE70D;" FontSize="11" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center"/>
                   </Border>
                 </ControlTemplate>
               </ToggleButton.Template>
@@ -233,7 +255,7 @@ $sharedResources = @'
             <Popup x:Name="PART_Popup" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True"
                    Focusable="False" PopupAnimation="Fade">
               <Grid MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}" Margin="0,4,0,10">
-                <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="8">
+                <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8">
                   <Border.Effect><DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.18"/></Border.Effect>
                 </Border>
                 <ScrollViewer Margin="4" VerticalScrollBarVisibility="Auto" CanContentScroll="False">
@@ -243,7 +265,7 @@ $sharedResources = @'
             </Popup>
           </Grid>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/></Trigger>
+            <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -252,8 +274,8 @@ $sharedResources = @'
 
   <Style TargetType="ProgressBar">
     <Setter Property="Height" Value="6"/>
-    <Setter Property="Foreground" Value="{StaticResource Accent}"/>
-    <Setter Property="Background" Value="#E5E7EB"/>
+    <Setter Property="Foreground" Value="{DynamicResource Accent}"/>
+    <Setter Property="Background" Value="{DynamicResource ProgTrack}"/>
     <Setter Property="BorderThickness" Value="0"/>
   </Style>
 
@@ -261,7 +283,7 @@ $sharedResources = @'
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="ContextMenu">
-          <Border Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" Padding="4">
+          <Border Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" Padding="4">
             <StackPanel IsItemsHost="True"/>
           </Border>
         </ControlTemplate>
@@ -269,6 +291,7 @@ $sharedResources = @'
     </Setter>
   </Style>
   <Style TargetType="MenuItem">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Template">
       <Setter.Value>
         <ControlTemplate TargetType="MenuItem">
@@ -280,28 +303,124 @@ $sharedResources = @'
             </Grid>
           </Border>
           <ControlTemplate.Triggers>
-            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bd" Property="Background" Value="#EEF2FF"/></Trigger>
+            <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
             <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.4"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
+  <Style TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+  </Style>
+
+  <!-- settings: left navigation item -->
+  <Style x:Key="Nav" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="bd" CornerRadius="10" Padding="14,10" Background="Transparent">
+            <ContentPresenter x:Name="cp"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource Sel}"/>
+              <Setter TargetName="cp" Property="TextElement.FontWeight" Value="SemiBold"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- settings: segmented control (System / Light / Dark) -->
+  <Style x:Key="Seg" TargetType="RadioButton">
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RadioButton">
+          <Border x:Name="bd" CornerRadius="8" Padding="16,7" Background="Transparent">
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Background" Value="{DynamicResource Hover}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="bd" Property="Background" Value="{DynamicResource Accent}"/>
+              <Setter Property="Foreground" Value="White"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- slim, theme-aware scrollbars -->
+  <Style TargetType="ScrollBar">
+    <Setter Property="Background" Value="Transparent"/>
+    <Setter Property="Width" Value="10"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Grid Background="Transparent">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" IsTabStop="False">
+                  <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                </RepeatButton>
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" IsTabStop="False">
+                  <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                </RepeatButton>
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb"><Border x:Name="th" Background="{DynamicResource Thumb}" CornerRadius="4" Margin="2"/>
+                      <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="th" Property="Opacity" Value="0.75"/></Trigger></ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Orientation" Value="Horizontal">
+              <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto"/>
+        <Setter Property="Height" Value="10"/>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
   <Style TargetType="Separator">
     <Setter Property="Template">
       <Setter.Value>
-        <ControlTemplate TargetType="Separator"><Border Height="1" Margin="6,4" Background="{StaticResource Line}"/></ControlTemplate>
+        <ControlTemplate TargetType="Separator"><Border Height="1" Margin="6,4" Background="{DynamicResource Line}"/></ControlTemplate>
       </Setter.Value>
     </Setter>
   </Style>
 
   <Style TargetType="DataGridColumnHeader">
-    <Setter Property="Background" Value="#F9FAFB"/>
-    <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+    <Setter Property="Background" Value="{DynamicResource HeaderBg}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Setter Property="FontSize" Value="12"/>
     <Setter Property="Padding" Value="12,10"/>
-    <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="0,0,0,1"/>
   </Style>
   <Style TargetType="DataGridCell">
@@ -314,21 +433,105 @@ $sharedResources = @'
     </Setter>
   </Style>
   <Style TargetType="DataGridRow">
-    <Setter Property="Background" Value="White"/>
-    <Setter Property="Foreground" Value="{StaticResource Text}"/>
+    <Setter Property="Background" Value="{DynamicResource Card}"/>
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Height" Value="42"/>
     <Style.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#F3F6FF"/></Trigger>
-      <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="#DBEAFE"/></Trigger>
+      <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource RowHover}"/></Trigger>
+      <Trigger Property="IsSelected" Value="True"><Setter Property="Background" Value="{DynamicResource Sel}"/></Trigger>
     </Style.Triggers>
   </Style>
 </ResourceDictionary>
 '@
 
+# ------------------------------------------------------------------ settings + theme
+$script:AppVersion   = '0.1.0'
+$script:settingsFile = Join-Path $env:APPDATA 'CitrixFasCertManager\settings.json'
+$script:ThemeMode    = 'system'          # system | light | dark
+$script:activeOwner  = $null             # window that owns popups (main window or the settings window)
+$script:lastStatus   = $null
+
+function Read-Settings {
+    try {
+        if (Test-Path $script:settingsFile) {
+            $j = Get-Content $script:settingsFile -Raw | ConvertFrom-Json
+            if ($j.theme -in 'system', 'light', 'dark') { $script:ThemeMode = [string]$j.theme }
+        }
+    } catch { }
+}
+function Save-Settings {
+    try {
+        $dir = Split-Path $script:settingsFile
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        ConvertTo-Json -InputObject @{ theme = $script:ThemeMode } | Set-Content -Path $script:settingsFile -Encoding UTF8
+    } catch { }
+}
+
+$script:Palettes = @{
+    light = @{
+        Accent = '#2563EB'; Bg = '#F5F6F8'; Card = '#FFFFFF'; Line = '#E5E7EB'; Text = '#111827'; Muted = '#6B7280'
+        Danger = '#DC2626'; DangerBg = '#DC2626'; Input = '#FFFFFF'; Hover = '#EEF2FF'; Sel = '#DBEAFE'
+        HeaderBg = '#F9FAFB'; GridLine = '#EEF0F3'; RowHover = '#F3F6FF'; Hint = '#9CA3AF'; ProgTrack = '#E5E7EB'
+        BannerBg = '#FFF7E0'; BannerBorder = '#F5C451'; BannerTitle = '#78350F'; BannerText = '#92400E'; BannerIcon = '#B45309'
+        EmptyIcon = '#D1D5DB'; Thumb = '#C4C9D2'
+    }
+    dark = @{
+        Accent = '#2F6FED'; Bg = '#0F1217'; Card = '#181C23'; Line = '#2A303B'; Text = '#F3F4F6'; Muted = '#9CA3AF'
+        Danger = '#F87171'; DangerBg = '#DC2626'; Input = '#1E232C'; Hover = '#242B38'; Sel = '#1F3A68'
+        HeaderBg = '#1E232C'; GridLine = '#232A35'; RowHover = '#202737'; Hint = '#6B7280'; ProgTrack = '#2A303B'
+        BannerBg = '#33290F'; BannerBorder = '#7A5A14'; BannerTitle = '#FCD34D'; BannerText = '#F3D58A'; BannerIcon = '#FBBF24'
+        EmptyIcon = '#3A4252'; Thumb = '#444C5C'
+    }
+}
+
+function Get-SystemDark {
+    try { return ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -ErrorAction Stop).AppsUseLightTheme -eq 0) }
+    catch { return $false }
+}
+function Get-EffectiveDark {
+    if ($script:ThemeMode -eq 'dark') { return $true }
+    if ($script:ThemeMode -eq 'light') { return $false }
+    return [bool](Get-SystemDark)
+}
+
+try {
+    Add-Type -Namespace Fas -Name Dwm -MemberDefinition '[System.Runtime.InteropServices.DllImport("dwmapi.dll")] public static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);'
+} catch { }
+function Set-TitleBarTheme($win, [bool]$dark) {
+    try {
+        $h = (New-Object Windows.Interop.WindowInteropHelper $win).Handle
+        if ($h -eq [IntPtr]::Zero) { return }
+        $v = [int]$dark
+        [void][Fas.Dwm]::DwmSetWindowAttribute($h, 20, [ref]$v, 4)   # DWMWA_USE_IMMERSIVE_DARK_MODE
+        [void][Fas.Dwm]::DwmSetWindowAttribute($h, 19, [ref]$v, 4)   # same flag on early Windows 10 builds
+    } catch { }
+}
+
+$script:themedWindows = New-Object System.Collections.ArrayList
+function Set-WindowTheme($win) {
+    $pal = if ($script:IsDark) { $script:Palettes.dark } else { $script:Palettes.light }
+    $bc = New-Object Windows.Media.BrushConverter
+    foreach ($k in @($pal.Keys)) { $win.Resources[$k] = $bc.ConvertFromString($pal[$k]) }
+    Set-TitleBarTheme $win $script:IsDark
+}
+function Update-Theme {
+    $script:IsDark = [bool](Get-EffectiveDark)
+    foreach ($w in @($script:themedWindows)) { Set-WindowTheme $w }
+    if ($script:lastStatus) { Set-Status $script:lastStatus[0] $script:lastStatus[1] $script:lastStatus[2] }
+}
+
+Read-Settings
+$script:IsDark = [bool](Get-EffectiveDark)
+
 function New-Window([string]$xaml) {
     $xaml = $xaml.Replace('<!--RES-->', $sharedResources)
     $reader = New-Object System.Xml.XmlNodeReader ([xml]$xaml)
-    [Windows.Markup.XamlReader]::Load($reader)
+    $w = [Windows.Markup.XamlReader]::Load($reader)
+    [void]$script:themedWindows.Add($w)
+    Set-WindowTheme $w
+    $w.Add_SourceInitialized({ param($s, $ev) Set-TitleBarTheme $s $script:IsDark })
+    $w.Add_Closed({ param($s, $ev) $script:themedWindows.Remove($s) })
+    return $w
 }
 
 # ------------------------------------------------------------------ main window
@@ -336,7 +539,7 @@ $mainXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="FAS Certificate Manager" Width="1180" Height="720" MinWidth="860" MinHeight="480"
-        WindowStartupLocation="CenterScreen" Background="#F5F6F8" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
   <Window.Resources><!--RES--></Window.Resources>
   <Grid Margin="20">
     <Grid.RowDefinitions>
@@ -347,14 +550,14 @@ $mainXaml = @'
     <Grid Grid.Row="0" Margin="0,0,0,16">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <StackPanel Orientation="Horizontal">
-        <Border Width="44" Height="44" CornerRadius="12" Background="{StaticResource Accent}">
+        <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource Accent}">
           <TextBlock Style="{StaticResource Ico}" Text="&#xEB95;" Foreground="White" FontSize="22" HorizontalAlignment="Center"/>
         </Border>
         <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
-          <TextBlock Text="FAS Certificate Manager" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Text}"/>
+          <TextBlock Text="FAS Certificate Manager" FontSize="20" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
           <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
-            <TextBlock Style="{StaticResource Ico}" Text="&#xE968;" FontSize="12" Foreground="{StaticResource Muted}" Margin="0,0,6,0"/>
-            <TextBlock x:Name="ServerLabel" Text="Not connected" Foreground="{StaticResource Muted}"/>
+            <TextBlock Style="{StaticResource Ico}" Text="&#xE968;" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,0,6,0"/>
+            <TextBlock x:Name="ServerLabel" Text="Not connected" Foreground="{DynamicResource Muted}"/>
           </StackPanel>
         </StackPanel>
       </StackPanel>
@@ -369,18 +572,21 @@ $mainXaml = @'
             <TextBlock Style="{StaticResource Ico}" Text="&#xE72C;" Margin="0,0,8,0"/><TextBlock Text="Refresh"/>
           </StackPanel>
         </Button>
+        <Button x:Name="BtnSettings" Style="{StaticResource Btn}" Margin="8,0,0,0" Padding="11,8" ToolTip="Settings">
+          <TextBlock Style="{StaticResource Ico}" Text="&#xE713;"/>
+        </Button>
       </StackPanel>
     </Grid>
 
     <!-- admin banner -->
-    <Border x:Name="AdminBanner" Grid.Row="1" Visibility="Collapsed" Background="#FFF7E0" BorderBrush="#F5C451"
+    <Border x:Name="AdminBanner" Grid.Row="1" Visibility="Collapsed" Background="{DynamicResource BannerBg}" BorderBrush="{DynamicResource BannerBorder}"
             BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,14">
       <Grid>
         <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" Foreground="#B45309" FontSize="20" Margin="0,0,12,0"/>
+        <TextBlock Style="{StaticResource Ico}" Text="&#xE7BA;" Foreground="{DynamicResource BannerIcon}" FontSize="20" Margin="0,0,12,0"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="Not running as administrator" FontWeight="SemiBold" Foreground="#78350F"/>
-          <TextBlock Text="Start this app as administrator to see all user certificates on the FAS server." Foreground="#92400E" TextWrapping="Wrap"/>
+          <TextBlock Text="Not running as administrator" FontWeight="SemiBold" Foreground="{DynamicResource BannerTitle}"/>
+          <TextBlock Text="Start this app as administrator to see all user certificates on the FAS server." Foreground="{DynamicResource BannerText}" TextWrapping="Wrap"/>
         </StackPanel>
         <Button x:Name="BtnElevate" Grid.Column="2" Style="{StaticResource Btn}" Margin="12,0,0,0" Padding="12,6">
           <StackPanel Orientation="Horizontal">
@@ -394,22 +600,22 @@ $mainXaml = @'
     </Border>
 
     <!-- grid card -->
-    <Border Grid.Row="2" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12">
+    <Border Grid.Row="2" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12">
       <Grid>
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
         <Grid Margin="14,12">
           <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
           <Grid>
             <TextBox x:Name="SearchBox" Padding="34,8,10,8"/>
-            <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" Foreground="{StaticResource Muted}" Margin="12,0,0,0" FontSize="14" IsHitTestVisible="False"/>
-            <TextBlock x:Name="SearchHint" Text="Search user, rule, definition..." Foreground="#9CA3AF" Margin="34,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" Foreground="{DynamicResource Muted}" Margin="12,0,0,0" FontSize="14" IsHitTestVisible="False"/>
+            <TextBlock x:Name="SearchHint" Text="Search user, rule, definition..." Foreground="{DynamicResource Hint}" Margin="34,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
-          <TextBlock x:Name="CountLabel" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource Muted}"/>
+          <TextBlock x:Name="CountLabel" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
         </Grid>
         <Grid Grid.Row="1">
           <DataGrid x:Name="Grid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" CanUserDeleteRows="False"
                     SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                    HorizontalGridLinesBrush="#EEF0F3" BorderThickness="0" Background="White" RowHeaderWidth="0"
+                    HorizontalGridLinesBrush="{DynamicResource GridLine}" BorderThickness="0" Background="{DynamicResource Card}" RowHeaderWidth="0"
                     CanUserResizeRows="False" ColumnWidth="*">
             <DataGrid.Columns>
               <DataGridTextColumn Header="USER (UPN)" Binding="{Binding UserPrincipalName}" Width="2*"/>
@@ -429,14 +635,14 @@ $mainXaml = @'
                 </MenuItem>
                 <Separator/>
                 <MenuItem x:Name="MiDelete" Header="Delete certificate">
-                  <MenuItem.Icon><TextBlock Style="{StaticResource Ico}" Text="&#xE74D;" Foreground="{StaticResource Danger}"/></MenuItem.Icon>
+                  <MenuItem.Icon><TextBlock Style="{StaticResource Ico}" Text="&#xE74D;" Foreground="{DynamicResource Danger}"/></MenuItem.Icon>
                 </MenuItem>
               </ContextMenu>
             </DataGrid.ContextMenu>
           </DataGrid>
           <StackPanel x:Name="EmptyState" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False">
-            <TextBlock Style="{StaticResource Ico}" Text="&#xEB95;" FontSize="42" Foreground="#D1D5DB" HorizontalAlignment="Center"/>
-            <TextBlock x:Name="EmptyText" Text="No certificates found" Foreground="{StaticResource Muted}" Margin="0,10,0,0" HorizontalAlignment="Center"/>
+            <TextBlock Style="{StaticResource Ico}" Text="&#xEB95;" FontSize="42" Foreground="{DynamicResource EmptyIcon}" HorizontalAlignment="Center"/>
+            <TextBlock x:Name="EmptyText" Text="No certificates found" Foreground="{DynamicResource Muted}" Margin="0,10,0,0" HorizontalAlignment="Center"/>
           </StackPanel>
         </Grid>
       </Grid>
@@ -446,8 +652,8 @@ $mainXaml = @'
     <Grid Grid.Row="3" Margin="2,14,2,0">
       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="260"/></Grid.ColumnDefinitions>
       <StackPanel Orientation="Horizontal">
-        <TextBlock x:Name="StatusIcon" Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="13" Foreground="{StaticResource Muted}" Margin="0,0,8,0"/>
-        <TextBlock x:Name="StatusText" Text="Ready" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="StatusIcon" Style="{StaticResource Ico}" Text="&#xE73E;" FontSize="13" Foreground="{DynamicResource Muted}" Margin="0,0,8,0"/>
+        <TextBlock x:Name="StatusText" Text="Ready" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/>
       </StackPanel>
       <ProgressBar x:Name="Progress" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Visibility="Hidden" VerticalAlignment="Center"/>
     </Grid>
@@ -457,7 +663,7 @@ $mainXaml = @'
 
 $window       = New-Window $mainXaml
 $ui = @{}
-foreach ($n in 'ServerLabel','BtnConnect','BtnRefresh','AdminBanner','BtnElevate','BtnCloseBanner','SearchBox','SearchHint',
+foreach ($n in 'ServerLabel','BtnConnect','BtnRefresh','BtnSettings','AdminBanner','BtnElevate','BtnCloseBanner','SearchBox','SearchHint',
                'CountLabel','Grid','MiShow','MiExport','MiDelete','EmptyState','EmptyText','StatusIcon','StatusText','Progress') {
     $ui[$n] = $window.FindName($n)
 }
@@ -525,6 +731,11 @@ function ConvertTo-Row($o) {
 }
 
 function Set-Status([string]$text, [string]$glyph = [string][char]0xE73E, [string]$color = '#6B7280') {
+    $script:lastStatus = @($text, $glyph, $color)
+    if ($script:IsDark) {
+        $lift = @{ '#6B7280' = '#9CA3AF'; '#059669' = '#34D399'; '#DC2626' = '#F87171'; '#2563EB' = '#60A5FA' }
+        if ($lift.ContainsKey($color)) { $color = $lift[$color] }
+    }
     $ui.StatusText.Text = $text
     $ui.StatusIcon.Text = $glyph
     $brush = [Windows.Media.BrushConverter]::new().ConvertFromString($color)
@@ -553,7 +764,7 @@ $dialogXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Width="480" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
-        WindowStartupLocation="CenterOwner" Background="#F5F6F8" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
   <Window.Resources><!--RES--></Window.Resources>
   <Grid Margin="26,24,26,22">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -563,11 +774,11 @@ $dialogXaml = @'
         <TextBlock x:Name="BadgeGlyph" Style="{StaticResource Ico}" FontSize="22" HorizontalAlignment="Center"/>
       </Border>
       <StackPanel Grid.Column="1" Margin="16,0,0,0">
-        <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" Foreground="{StaticResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        <TextBlock x:Name="Heading" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text}" TextWrapping="Wrap" Margin="0,2,0,0"/>
         <ScrollViewer MaxHeight="280" VerticalScrollBarVisibility="Auto" Margin="0,8,0,0">
-          <TextBlock x:Name="Message" Foreground="{StaticResource Muted}" TextWrapping="Wrap" LineHeight="20"/>
+          <TextBlock x:Name="Message" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" LineHeight="20"/>
         </ScrollViewer>
-        <Border x:Name="DetailCard" Visibility="Collapsed" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1"
+        <Border x:Name="DetailCard" Visibility="Collapsed" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1"
                 CornerRadius="10" Padding="14,10" Margin="0,14,0,0">
           <StackPanel x:Name="DetailPanel"/>
         </Border>
@@ -593,15 +804,24 @@ function Show-Dialog {
         [object[]]$Details
     )
     $dlg = New-Window $dialogXaml
-    $dlg.Owner = $window
+    $dlg.Owner = $(if ($script:activeOwner) { $script:activeOwner } else { $window })
     $dlg.Title = $Title
 
-    $palette = @{
-        info    = @('#DBEAFE', '#2563EB', [string][char]0xE946)
-        warning = @('#FEF3C7', '#D97706', [string][char]0xE7BA)
-        error   = @('#FEE2E2', '#DC2626', [string][char]0xEA39)
-        danger  = @('#FEE2E2', '#DC2626', [string][char]0xE74D)
-    }[$Kind]
+    $palette = if ($script:IsDark) {
+        @{
+            info    = @('#1F3A68', '#60A5FA', [string][char]0xE946)
+            warning = @('#4A3510', '#FBBF24', [string][char]0xE7BA)
+            error   = @('#4A1D1D', '#F87171', [string][char]0xEA39)
+            danger  = @('#4A1D1D', '#F87171', [string][char]0xE74D)
+        }[$Kind]
+    } else {
+        @{
+            info    = @('#DBEAFE', '#2563EB', [string][char]0xE946)
+            warning = @('#FEF3C7', '#D97706', [string][char]0xE7BA)
+            error   = @('#FEE2E2', '#DC2626', [string][char]0xEA39)
+            danger  = @('#FEE2E2', '#DC2626', [string][char]0xE74D)
+        }[$Kind]
+    }
     $conv = New-Object Windows.Media.BrushConverter
     $dlg.FindName('Badge').Background      = $conv.ConvertFromString($palette[0])
     $dlg.FindName('BadgeGlyph').Foreground = $conv.ConvertFromString($palette[1])
@@ -616,7 +836,7 @@ function Show-Dialog {
             $tb.TextWrapping = 'Wrap'
             $tb.Margin = '0,2'
             $r1 = New-Object Windows.Documents.Run ("$($d.Label):  ")
-            $r1.Foreground = $conv.ConvertFromString('#6B7280')
+            $r1.Foreground = $conv.ConvertFromString($(if ($script:IsDark) { '#9CA3AF' } else { '#6B7280' }))
             $r2 = New-Object Windows.Documents.Run ([string]$d.Value)
             $r2.FontWeight = 'SemiBold'
             [void]$tb.Inlines.Add($r1); [void]$tb.Inlines.Add($r2)
@@ -743,16 +963,16 @@ $connectXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Connect to FAS server" Width="460" SizeToContent="Height" ResizeMode="NoResize"
-        WindowStartupLocation="CenterOwner" Background="#F5F6F8" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
   <Window.Resources><!--RES--></Window.Resources>
   <StackPanel Margin="24">
     <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-      <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource Accent}">
+      <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource Accent}">
         <TextBlock Style="{StaticResource Ico}" Text="&#xE839;" Foreground="White" FontSize="18" HorizontalAlignment="Center"/>
       </Border>
       <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
         <TextBlock Text="Connect to FAS server" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock Text="Enter the FQDN or hostname of the FAS server" Foreground="{StaticResource Muted}"/>
+        <TextBlock Text="Enter the FQDN or hostname of the FAS server" Foreground="{DynamicResource Muted}"/>
       </StackPanel>
     </StackPanel>
     <TextBlock Text="Server address" FontWeight="SemiBold" Margin="0,0,0,6"/>
@@ -815,22 +1035,22 @@ $detailsXaml = @'
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Certificate details" Width="700" Height="560" MinWidth="520" MinHeight="380"
-        WindowStartupLocation="CenterOwner" Background="#F5F6F8" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
   <Window.Resources><!--RES--></Window.Resources>
   <Grid Margin="20">
     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
     <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
-      <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource Accent}">
+      <Border Width="38" Height="38" CornerRadius="10" Background="{DynamicResource Accent}">
         <TextBlock Style="{StaticResource Ico}" Text="&#xE7B3;" Foreground="White" FontSize="18" HorizontalAlignment="Center"/>
       </Border>
       <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
         <TextBlock x:Name="Title1" FontSize="16" FontWeight="SemiBold"/>
-        <TextBlock x:Name="Title2" Foreground="{StaticResource Muted}"/>
+        <TextBlock x:Name="Title2" Foreground="{DynamicResource Muted}"/>
       </StackPanel>
     </StackPanel>
-    <Border Grid.Row="1" Background="White" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="12">
+    <Border Grid.Row="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12">
       <DataGrid x:Name="Props" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                HorizontalGridLinesBrush="#EEF0F3" BorderThickness="0" Background="White" RowHeaderWidth="0" SelectionUnit="FullRow">
+                HorizontalGridLinesBrush="{DynamicResource GridLine}" BorderThickness="0" Background="{DynamicResource Card}" RowHeaderWidth="0" SelectionUnit="FullRow">
         <DataGrid.Columns>
           <DataGridTextColumn Header="PROPERTY" Binding="{Binding Name}" Width="200"/>
           <DataGridTextColumn Header="VALUE" Binding="{Binding Value}" Width="*">
@@ -1102,8 +1322,242 @@ function Restart-AsAdmin {
     catch { Show-Msg 'Elevation was cancelled or failed. Please start PowerShell as administrator and run the script again.' 'Restart as administrator' 'OK' 'Warning' }
 }
 
+# ------------------------------------------------------------------ settings window (General / About)
+$settingsXaml = @'
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Settings" Width="800" Height="560" MinWidth="680" MinHeight="480"
+        WindowStartupLocation="CenterOwner" Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13">
+  <Window.Resources><!--RES--></Window.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+
+    <!-- navigation -->
+    <Grid Margin="14,20,10,16">
+      <RadioButton x:Name="NavGeneral" Style="{StaticResource Nav}" GroupName="nav" IsChecked="True" VerticalAlignment="Top">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Ico}" Text="&#xE713;" Margin="0,0,12,0"/><TextBlock Text="General" VerticalAlignment="Center"/>
+        </StackPanel>
+      </RadioButton>
+      <RadioButton x:Name="NavAbout" Style="{StaticResource Nav}" GroupName="nav" VerticalAlignment="Bottom">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Ico}" Text="&#xE946;" Margin="0,0,12,0"/><TextBlock Text="About" VerticalAlignment="Center"/>
+        </StackPanel>
+      </RadioButton>
+    </Grid>
+
+    <!-- pages -->
+    <Border Grid.Column="1" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+      <Grid>
+        <!-- General -->
+        <ScrollViewer x:Name="PageGeneral" VerticalScrollBarVisibility="Auto">
+          <StackPanel Margin="32,26,32,24">
+            <TextBlock Text="Preferences" FontSize="18" FontWeight="SemiBold"/>
+            <Border Height="1" Background="{DynamicResource Line}" Margin="0,14,0,6"/>
+
+            <Grid Margin="0,16,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel>
+                <TextBlock Text="Signed in as"/>
+                <TextBlock x:Name="AcctText" Foreground="{DynamicResource Muted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+            </Grid>
+
+            <Grid Margin="0,24,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Theme"/>
+                <TextBlock x:Name="ThemeHint" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <Border Grid.Column="1" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="11" Padding="3">
+                <StackPanel Orientation="Horizontal">
+                  <RadioButton x:Name="ThemeSystem" Style="{StaticResource Seg}" GroupName="theme" Tag="system" Content="System"/>
+                  <RadioButton x:Name="ThemeLight"  Style="{StaticResource Seg}" GroupName="theme" Tag="light"  Content="Light"/>
+                  <RadioButton x:Name="ThemeDark"   Style="{StaticResource Seg}" GroupName="theme" Tag="dark"   Content="Dark"/>
+                </StackPanel>
+              </Border>
+            </Grid>
+
+            <Grid Margin="0,24,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Server history"/>
+                <TextBlock x:Name="HistText" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <Button x:Name="BtnClearHist" Grid.Column="1" Content="Clear" Style="{StaticResource Btn}" MinWidth="110"/>
+            </Grid>
+
+            <Grid Margin="0,24,0,0">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Desktop shortcut"/>
+                <TextBlock Text="Add FAS Certificate Manager to your desktop" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+              </StackPanel>
+              <Button x:Name="BtnShortcut" Grid.Column="1" Content="Create shortcut" Style="{StaticResource Btn}" MinWidth="110"/>
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- About -->
+        <ScrollViewer x:Name="PageAbout" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+          <StackPanel Margin="32,26,32,24">
+            <TextBlock Text="About" FontSize="18" FontWeight="SemiBold"/>
+            <Border Height="1" Background="{DynamicResource Line}" Margin="0,14,0,20"/>
+
+            <StackPanel Orientation="Horizontal">
+              <Border Width="64" Height="64" CornerRadius="16" Background="{DynamicResource Accent}">
+                <TextBlock Style="{StaticResource Ico}" Text="&#xEB95;" Foreground="White" FontSize="32" HorizontalAlignment="Center"/>
+              </Border>
+              <StackPanel Margin="18,0,0,0" VerticalAlignment="Center">
+                <TextBlock Text="FAS Certificate Manager" FontSize="20" FontWeight="SemiBold"/>
+                <TextBlock x:Name="AboutVersion" Foreground="{DynamicResource Muted}" Margin="0,3,0,0"/>
+              </StackPanel>
+            </StackPanel>
+
+            <TextBlock Margin="0,20,0,0" TextWrapping="Wrap" LineHeight="20" Foreground="{DynamicResource Muted}"
+                       Text="View, export and delete the user certificates cached on Citrix Federated Authentication Service (FAS) servers. Deleting a certificate also removes it from the user's failover server."/>
+
+            <Border Margin="0,22,0,0" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="12" Padding="18,10">
+              <StackPanel x:Name="AboutRows"/>
+            </Border>
+
+            <Button x:Name="BtnCopyAbout" Style="{StaticResource Btn}" HorizontalAlignment="Left" Margin="0,16,0,0">
+              <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE8C8;" Margin="0,0,8,0"/><TextBlock Text="Copy details"/></StackPanel>
+            </Button>
+
+            <TextBlock Margin="0,22,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Hint}" FontSize="12"
+                       Text="Uses the Citrix FAS PowerShell module installed on this computer. This is an independent tool and is not affiliated with or endorsed by Citrix."/>
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Border>
+  </Grid>
+</Window>
+'@
+
+function Add-InfoRow($panel, [string]$label, [string]$value) {
+    $g = New-Object Windows.Controls.Grid
+    $g.Margin = [Windows.Thickness]::new(0, 7, 0, 7)
+    $c1 = New-Object Windows.Controls.ColumnDefinition; $c1.Width = [Windows.GridLength]::new(170)
+    $c2 = New-Object Windows.Controls.ColumnDefinition; $c2.Width = [Windows.GridLength]::new(1, [Windows.GridUnitType]::Star)
+    [void]$g.ColumnDefinitions.Add($c1); [void]$g.ColumnDefinitions.Add($c2)
+    $l = New-Object Windows.Controls.TextBlock; $l.Text = $label
+    $l.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Muted')
+    $v = New-Object Windows.Controls.TextBlock; $v.Text = $value; $v.TextWrapping = 'Wrap'
+    $v.SetResourceReference([Windows.Controls.TextBlock]::ForegroundProperty, 'Text')
+    [Windows.Controls.Grid]::SetColumn($v, 1)
+    [void]$g.Children.Add($l); [void]$g.Children.Add($v)
+    [void]$panel.Children.Add($g)
+}
+
+function Get-ThemeHintText {
+    $now = if ($script:IsDark) { 'dark' } else { 'light' }
+    switch ($script:ThemeMode) {
+        'system' { return "Follows Windows (currently $now)" }
+        'dark'   { return 'Always dark' }
+        default  { return 'Always light' }
+    }
+}
+
+function Update-AboutRows {
+    $panel = $script:setUI.AboutRows
+    $panel.Children.Clear()
+    $script:aboutPairs = @(
+        @('Version', $script:AppVersion),
+        @('Windows PowerShell', [string]$PSVersionTable.PSVersion),
+        @('Citrix FAS module', $(if ($script:FasLoaded) { 'Loaded' } else { 'Not loaded yet' })),
+        @('Connected server', [string]$script:conn.Address),
+        @('Running as', ([Security.Principal.WindowsIdentity]::GetCurrent().Name + $(if ($script:IsAdmin) { ' (administrator)' } else { ' (not elevated)' }))),
+        @('Theme', (Get-ThemeHintText))
+    )
+    foreach ($pair in $script:aboutPairs) { Add-InfoRow $panel $pair[0] $pair[1] }
+}
+
+function Update-HistoryText {
+    $n = @(Get-ServerHistory).Count
+    $script:setUI.HistText.Text = if ($n -eq 0) { 'No servers remembered' } elseif ($n -eq 1) { '1 server remembered in the Connect list' } else { "$n servers remembered in the Connect list" }
+    $script:setUI.BtnClearHist.IsEnabled = ($n -gt 0)
+}
+
+function New-DesktopShortcut {
+    try {
+        $ws  = New-Object -ComObject WScript.Shell
+        $lnk = $ws.CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'FAS Certificate Manager.lnk'))
+        if ($script:IsCompiled) {
+            $dir = Split-Path $script:SelfPath
+            $lnk.TargetPath = $script:SelfPath
+        }
+        else {
+            $dir = Split-Path $PSCommandPath
+            $lnk.TargetPath = (Get-Command powershell.exe).Source
+            $lnk.Arguments  = "-NoProfile -ExecutionPolicy Bypass -STA -WindowStyle Hidden -File `"$PSCommandPath`""
+        }
+        $lnk.WorkingDirectory = $dir
+        $ico = Join-Path $dir 'FasCertManager.ico'
+        if (Test-Path $ico) { $lnk.IconLocation = $ico }
+        $lnk.Description = 'Manage Citrix FAS user certificates'
+        $lnk.Save()
+        Show-Msg 'A shortcut was added to your desktop.' 'Desktop shortcut' 'OK' 'Information'
+    }
+    catch { Show-Msg "Could not create the shortcut:`n`n$($_.Exception.Message)" 'Desktop shortcut' 'OK' 'Error' }
+}
+
+function Show-Settings {
+    $dlg = New-Window $settingsXaml
+    $dlg.Owner = $window
+    $el = @{}
+    foreach ($n in 'NavGeneral','NavAbout','PageGeneral','PageAbout','AcctText','ThemeHint','ThemeSystem','ThemeLight','ThemeDark',
+                   'HistText','BtnClearHist','BtnShortcut','AboutVersion','AboutRows','BtnCopyAbout') { $el[$n] = $dlg.FindName($n) }
+    $script:setUI = $el
+
+    $el.AcctText.Text = [Security.Principal.WindowsIdentity]::GetCurrent().Name + $(if ($script:IsAdmin) { '  -  running as administrator' } else { '  -  standard user (not elevated)' })
+    $el.AboutVersion.Text = "Version $($script:AppVersion)"
+    $el.ThemeHint.Text = Get-ThemeHintText
+    Update-HistoryText
+
+    $script:settingsInit = $true
+    switch ($script:ThemeMode) {
+        'dark'  { $el.ThemeDark.IsChecked = $true }
+        'light' { $el.ThemeLight.IsChecked = $true }
+        default { $el.ThemeSystem.IsChecked = $true }
+    }
+    $script:settingsInit = $false
+
+    $el.NavGeneral.Add_Checked({ $script:setUI.PageGeneral.Visibility = 'Visible'; $script:setUI.PageAbout.Visibility = 'Collapsed' })
+    $el.NavAbout.Add_Checked({
+        Update-AboutRows
+        $script:setUI.PageGeneral.Visibility = 'Collapsed'; $script:setUI.PageAbout.Visibility = 'Visible'
+    })
+    foreach ($rb in $el.ThemeSystem, $el.ThemeLight, $el.ThemeDark) {
+        $rb.Add_Checked({
+            param($s, $ev)
+            if ($script:settingsInit) { return }
+            $script:ThemeMode = [string]$s.Tag
+            Save-Settings
+            Update-Theme
+            $script:setUI.ThemeHint.Text = Get-ThemeHintText
+        })
+    }
+    $el.BtnClearHist.Add_Click({
+        try { if (Test-Path $script:historyFile) { Remove-Item $script:historyFile -Force } } catch { }
+        Update-HistoryText
+    })
+    $el.BtnShortcut.Add_Click({ New-DesktopShortcut })
+    $el.BtnCopyAbout.Add_Click({
+        Update-AboutRows
+        [Windows.Clipboard]::SetText((($script:aboutPairs | ForEach-Object { "$($_[0]): $($_[1])" }) -join "`r`n"))
+        Set-Status 'Copied details to the clipboard' ([string][char]0xE73E) '#059669'
+    })
+
+    $script:activeOwner = $dlg
+    try { [void]$dlg.ShowDialog() }
+    finally { $script:activeOwner = $window }
+}
+
 # ------------------------------------------------------------------ wire up events
 $ui.BtnRefresh.Add_Click({ Start-Refresh })
+$ui.BtnSettings.Add_Click({ Show-Settings })
 $ui.BtnConnect.Add_Click({
     $r = Show-ConnectDialog
     if ($r) { $script:conn = $r; $ui.ServerLabel.Text = $r.Address; Start-Refresh }
@@ -1173,6 +1627,16 @@ $window.Add_ContentRendered({
     }
     Start-Refresh
 })
-$window.Add_Closed({ $timer.Stop(); if ($script:ps) { $script:ps.Dispose() } })
+$script:activeOwner = $window
+$themeTimer = New-Object Windows.Threading.DispatcherTimer
+$themeTimer.Interval = [TimeSpan]::FromSeconds(2)
+$themeTimer.Add_Tick({
+    if ($script:ThemeMode -eq 'system' -and ([bool](Get-SystemDark)) -ne $script:IsDark) {
+        Update-Theme
+        if ($script:setUI -and $script:setUI.ThemeHint) { $script:setUI.ThemeHint.Text = Get-ThemeHintText }
+    }
+})
+$themeTimer.Start()
+$window.Add_Closed({ $timer.Stop(); $themeTimer.Stop(); if ($script:ps) { $script:ps.Dispose() } })
 
 [void]$window.ShowDialog()
