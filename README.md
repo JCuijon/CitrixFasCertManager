@@ -320,7 +320,7 @@ Example `servers.json`:
 | File | Description |
 |---|---|
 | `Prod\FasCertManager.ps1` | The application |
-| `Build\prd\FasCertManager_v0.4.0.exe` | The application prebuild |
+| `Build\prd\FasCertManager_v<version>.exe` | The application prebuild |
 | `Build-Exe.ps1` | Builds `FasCertManager.exe` with PS2EXE |
 | `Resources\Icon\FasCertManager.ico` | Multi-size application icon (16 to 256 px) |
 | `Resources\Icon\FasCertManager-icon.png` | 1024 px version of the icon |

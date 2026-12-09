@@ -56,7 +56,7 @@ function Resolve-ServerName([string]$name) {
 }
 
 # --- server history (shown in the Connect dialog drop-down) ---
-$script:historyFile = Join-Path $env:APPDATA 'CitrixFasCertManager\servers.json'
+$script:historyFile = Join-Path $env:APPDATA 'FasCertManager\servers.json'
 $script:fasServers  = @()      # servers reported by Get-FasServer
 function Get-ServerHistory {
     try { if (Test-Path $script:historyFile) { return @((Get-Content $script:historyFile -Raw | ConvertFrom-Json) | Where-Object { $_ }) } } catch { }
@@ -172,6 +172,7 @@ $sharedResources = @'
   <Style TargetType="TextBox">
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
+    <Setter Property="MinHeight" Value="38"/>
     <Setter Property="Padding" Value="10,8"/>
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -179,7 +180,7 @@ $sharedResources = @'
       <Setter.Value>
         <ControlTemplate TargetType="TextBox">
           <Border x:Name="bd" Background="{DynamicResource Input}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
-            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
@@ -191,6 +192,7 @@ $sharedResources = @'
   <Style TargetType="PasswordBox">
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="CaretBrush" Value="{DynamicResource Text}"/>
+    <Setter Property="MinHeight" Value="38"/>
     <Setter Property="Padding" Value="10,8"/>
     <Setter Property="FontSize" Value="13"/>
     <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
@@ -198,7 +200,7 @@ $sharedResources = @'
       <Setter.Value>
         <ControlTemplate TargetType="PasswordBox">
           <Border x:Name="bd" Background="{DynamicResource Input}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
-            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
@@ -445,8 +447,8 @@ $sharedResources = @'
 '@
 
 # ------------------------------------------------------------------ settings + theme
-$script:AppVersion   = '0.4.0'
-$script:settingsFile = Join-Path $env:APPDATA 'CitrixFasCertManager\settings.json'
+$script:AppVersion   = '0.4.3'
+$script:settingsFile = Join-Path $env:APPDATA 'FasCertManager\settings.json'
 $script:ThemeMode    = 'system'          # system | light | dark
 $script:activeOwner  = $null             # window that owns popups (main window or the settings window)
 $script:lastStatus   = $null
@@ -608,7 +610,7 @@ $mainXaml = @'
           <Grid>
             <TextBox x:Name="SearchBox" Padding="34,8,10,8"/>
             <TextBlock Style="{StaticResource Ico}" Text="&#xE721;" Foreground="{DynamicResource Muted}" Margin="12,0,0,0" FontSize="14" IsHitTestVisible="False"/>
-            <TextBlock x:Name="SearchHint" Text="Search user, rule, definition..." Foreground="{DynamicResource Hint}" Margin="34,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <TextBlock x:Name="SearchHint" Text="Search user, rule, definition..." Foreground="{DynamicResource Hint}" Margin="36,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           </Grid>
           <TextBlock x:Name="CountLabel" Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/>
         </Grid>
