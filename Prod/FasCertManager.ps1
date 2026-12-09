@@ -445,7 +445,7 @@ $sharedResources = @'
 '@
 
 # ------------------------------------------------------------------ settings + theme
-$script:AppVersion   = '0.3.0'
+$script:AppVersion   = '0.4.0'
 $script:settingsFile = Join-Path $env:APPDATA 'CitrixFasCertManager\settings.json'
 $script:ThemeMode    = 'system'          # system | light | dark
 $script:activeOwner  = $null             # window that owns popups (main window or the settings window)
