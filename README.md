@@ -5,7 +5,7 @@ A modern desktop tool (PowerShell + WPF) to view, export and delete the **user c
 PowerShell cmdlets, with light/dark themes, multi-server support and failover-aware deletion.
 
 > **Disclaimer:** This is an independent tool and is not affiliated with or endorsed by Citrix. Deleting certificates
-> affects live users. Always review the confirmation dialog before you delete.
+> affects live users. Always review the confirmation dialog before you delete. Use at your own risk.
 
 ---
 
@@ -25,6 +25,7 @@ PowerShell cmdlets, with light/dark themes, multi-server support and failover-aw
 - [Troubleshooting](#troubleshooting)
 - [Limitations](#limitations)
 - [Repository contents](#repository-contents)
+- [License](#license)
 
 ---
 
@@ -318,8 +319,19 @@ Example `servers.json`:
 
 | File | Description |
 |---|---|
-| `FasCertManager.ps1` | The application |
+| `Prod\FasCertManager.ps1` | The application |
 | `Build-Exe.ps1` | Builds `FasCertManager.exe` with PS2EXE |
-| `FasCertManager.ico` | Multi-size application icon (16 to 256 px) |
-| `FasCertManager-icon.png` | 1024 px version of the icon |
+| `Resources\Icon\FasCertManager.ico` | Multi-size application icon (16 to 256 px) |
+| `Resources\Icon\FasCertManager-icon.png` | 1024 px version of the icon |
 | `README.md` | This file |
+| `LICENSE` | MIT license text |
+
+---
+
+## License
+
+This project is licensed under the **MIT License**. See the [LICENSE](LICENSE) file in the root of the repository for
+the full text.
+
+The Citrix FAS PowerShell module and the Citrix names are the property of their respective owners and are not covered
+by this license.
