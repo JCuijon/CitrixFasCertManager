@@ -104,7 +104,7 @@ function Initialize-Fas {
 $sharedResources = @'
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Accent" Color="#0045db"/>
+  <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
   <SolidColorBrush x:Key="Bg" Color="#F5F6F8"/>
   <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
   <SolidColorBrush x:Key="Line" Color="#E5E7EB"/>
@@ -953,15 +953,90 @@ function Invoke-Export {
     }
 }
 
+function Get-ShortName([string]$n) { return ($n -split '\.')[0].ToLower() }
+
+# Returns the failover server(s) for a certificate row (never the server we are connected to).
+$script:failoverError = $null
+
+# value of a property -> server name (handles plain strings and objects with Address/Name/Server)
+function ConvertTo-ServerName($v) {
+    if ($null -eq $v) { return $null }
+    if ($v -is [string]) { return $v.Trim() }
+    foreach ($n in 'Address', 'Server', 'Name', 'HostName') {
+        $p = $v.PSObject.Properties[$n]
+        if ($p -and $p.Value -is [string] -and $p.Value) { return $p.Value.Trim() }
+    }
+    return ([string]$v).Trim()
+}
+
+function Get-FailoverServers($row) {
+    $found = @()
+    # 1) the certificate object itself may carry the failover server
+    foreach ($prop in $row.Raw.PSObject.Properties) {
+        if ($prop.Name -match 'Failover' -and $prop.Value) { foreach ($x in @($prop.Value)) { $found += (ConvertTo-ServerName $x) } }
+    }
+    # 2) otherwise ask FAS which servers (primary + failover) are assigned to this user - same call as running
+    #    "Get-FasServerForUser -UserPrincipalNames <upn>" by hand
+    if ($found.Count -eq 0 -and $row.UserPrincipalName -and (Initialize-Fas)) {
+        $cmd = Get-Command Get-FasServerForUser -ErrorAction SilentlyContinue
+        if (-not $cmd) { $script:failoverError = 'Get-FasServerForUser is not available in this FAS module version' }
+        else {
+            $attempts = @()
+            # only pass parameters this cmdlet really has, most specific first, plain call last
+            $base = @{ UserPrincipalNames = @($row.UserPrincipalName); ErrorAction = 'Stop' }
+            $withAddr = $base.Clone()
+            if ($cmd.Parameters.ContainsKey('Address')) { $withAddr.Address = $script:conn.Address }
+            if ($script:conn.UserName -and $cmd.Parameters.ContainsKey('UserName')) { $withAddr.UserName = $script:conn.UserName; $withAddr.Password = $script:conn.Password }
+            $attempts += , $withAddr
+            $attempts += , $base
+            foreach ($p in $attempts) {
+                try {
+                    $map = @(Get-FasServerForUser @p)
+                    foreach ($m in $map) {
+                        foreach ($prop in $m.PSObject.Properties) {
+                            if ($prop.Name -match '^(Server|Failover\w*)$' -and $prop.Value) { foreach ($x in @($prop.Value)) { $found += (ConvertTo-ServerName $x) } }
+                        }
+                    }
+                    if ($found.Count -gt 0) { $script:failoverError = $null; break }
+                }
+                catch { $script:failoverError = $_.Exception.Message }
+            }
+        }
+    }
+    $found = @($found | Where-Object { $_ })
+    $me = Get-ShortName $script:conn.Address
+    $seen = @{}; $out = @()
+    foreach ($s in $found) {
+        $s = Resolve-ServerName $s
+        $k = Get-ShortName $s
+        if ($k -ne $me -and -not $seen.ContainsKey($k)) { $seen[$k] = $true; $out += $s }
+    }
+    return $out
+}
+
 function Invoke-Delete {
     $sel = Get-SelectedRows
     if ($sel.Count -eq 0) { return }
+    if (-not (Initialize-Fas)) { Show-Msg "The Citrix FAS module could not be loaded.`n`n$($script:FasLoadError)" 'Delete' 'OK' 'Error'; return }
+
+    # look up the failover server(s) per certificate up front, so the confirmation shows exactly where the delete will run
+    $window.Cursor = [Windows.Input.Cursors]::Wait
+    $failoverMap = @{}
+    $script:failoverError = $null
+    try { foreach ($row in $sel) { $failoverMap[$row.GetHashCode()] = @(Get-FailoverServers $row) } }
+    finally { $window.Cursor = $null }
+    $allFailover = @($sel | ForEach-Object { $failoverMap[$_.GetHashCode()] } | Where-Object { $_ } | Select-Object -Unique)
+    $failText = if ($allFailover.Count -gt 0) { $allFailover -join ', ' }
+                elseif ($script:failoverError) { "none found (lookup failed: $($script:failoverError))" }
+                else { 'none found' }
+
     if ($sel.Count -eq 1) {
         $heading = 'Delete this certificate?'
         $details = @(
             @{ Label = 'User'; Value = $sel[0].UserPrincipalName },
             @{ Label = 'Rule'; Value = $sel[0].Rule },
-            @{ Label = 'Server'; Value = $script:conn.Address }
+            @{ Label = 'Server'; Value = $script:conn.Address },
+            @{ Label = 'Failover server'; Value = $failText }
         )
     }
     else {
@@ -970,7 +1045,8 @@ function Invoke-Delete {
         if ($sel.Count -gt 5) { $names += ", +$($sel.Count - 5) more" }
         $details = @(
             @{ Label = 'Users'; Value = $names },
-            @{ Label = 'Server'; Value = $script:conn.Address }
+            @{ Label = 'Server'; Value = $script:conn.Address },
+            @{ Label = 'Failover server'; Value = $failText }
         )
     }
     $answer = Show-Dialog -Title 'Confirm delete' -Heading $heading -Kind danger -Buttons YesNo -YesText 'Delete' -NoText 'Cancel' -Details $details `
@@ -978,30 +1054,36 @@ function Invoke-Delete {
                   'and a new certificate can be issued the next time the user logs on. The certificate is not revoked at the CA.')
     if ($answer -ne 'Yes') { return }
 
-    if (-not (Initialize-Fas)) { Show-Msg "The Citrix FAS module could not be loaded.`n`n$($script:FasLoadError)" 'Delete' 'OK' 'Error'; return }
-
-    $ok = 0; $failed = @()
+    $ok = 0; $okFailover = 0; $failed = @()
     $window.Cursor = [Windows.Input.Cursors]::Wait
     try {
         foreach ($row in $sel) {
-            try {
-                $p = @{ Address = $script:conn.Address; ErrorAction = 'Stop' }
-                if ($script:conn.UserName) { $p.UserName = $script:conn.UserName; $p.Password = $script:conn.Password }
-                if ($row.UserPrincipalName)     { $p.UserPrincipalName     = $row.UserPrincipalName }
-                if ($row.Rule)                  { $p.Rule                  = $row.Rule }
-                if ($row.CertificateDefinition) { $p.CertificateDefinition = $row.CertificateDefinition }
-                if ($row.SecurityContext)       { $p.SecurityContext       = $row.SecurityContext }
-                if ($p.Keys.Count -le 2) { throw 'Refusing to delete: no filter values available (this would delete ALL certificates).' }
-                Remove-FasUserCertificate @p
-                $ok++
+            # connected server first, then its failover server(s)
+            $targets = @($script:conn.Address) + @($failoverMap[$row.GetHashCode()])
+            $first = $true
+            foreach ($target in $targets) {
+                if (-not $target) { continue }
+                try {
+                    $p = @{ Address = $target; ErrorAction = 'Stop' }
+                    if ($script:conn.UserName) { $p.UserName = $script:conn.UserName; $p.Password = $script:conn.Password }
+                    if ($row.UserPrincipalName)     { $p.UserPrincipalName     = $row.UserPrincipalName }
+                    if ($row.Rule)                  { $p.Rule                  = $row.Rule }
+                    if ($row.CertificateDefinition) { $p.CertificateDefinition = $row.CertificateDefinition }
+                    if ($row.SecurityContext)       { $p.SecurityContext       = $row.SecurityContext }
+                    if ($p.Keys.Count -le 2) { throw 'Refusing to delete: no filter values available (this would delete ALL certificates).' }
+                    Remove-FasUserCertificate @p
+                    if ($first) { $ok++ } else { $okFailover++ }
+                }
+                catch { $failed += "$($row.UserPrincipalName) on ${target}: $($_.Exception.Message)" }
+                $first = $false
             }
-            catch { $failed += "$($row.UserPrincipalName): $($_.Exception.Message)" }
         }
     }
     finally { $window.Cursor = $null }
 
-    if ($failed.Count -gt 0) { Show-Msg ("Deleted $ok certificate(s). Failed:`n`n" + ($failed -join "`n")) 'Delete' 'OK' 'Warning' }
-    else { Set-Status "Deleted $ok certificate(s)" ([string][char]0xE74D) '#059669' }
+    $summary = "Deleted $ok certificate(s)" + $(if ($okFailover -gt 0) { " and $okFailover on failover server(s)" } else { '' })
+    if ($failed.Count -gt 0) { Show-Msg ("$summary. Failed:`n`n" + ($failed -join "`n")) 'Delete' 'OK' 'Warning' }
+    else { Set-Status $summary ([string][char]0xE74D) '#059669' }
     Start-Refresh
 }
 
