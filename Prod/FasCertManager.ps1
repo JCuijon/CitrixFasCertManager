@@ -316,6 +316,34 @@ $sharedResources = @'
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
   </Style>
 
+  <!-- on/off switch (CheckBox) -->
+  <Style x:Key="Switch" TargetType="CheckBox">
+    <Setter Property="Foreground" Value="{DynamicResource Text}"/>
+    <Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Focusable" Value="False"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <StackPanel Orientation="Horizontal" Background="Transparent">
+            <Border x:Name="track" Width="38" Height="20" CornerRadius="10" Background="{DynamicResource ProgTrack}"
+                    BorderBrush="{DynamicResource Line}" BorderThickness="1">
+              <Ellipse x:Name="knob" Width="14" Height="14" Fill="White" HorizontalAlignment="Left" Margin="2,0,0,0"/>
+            </Border>
+            <ContentPresenter Margin="10,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="track" Property="Background" Value="{DynamicResource Accent}"/>
+              <Setter TargetName="track" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+              <Setter TargetName="knob" Property="HorizontalAlignment" Value="Right"/>
+              <Setter TargetName="knob" Property="Margin" Value="0,0,2,0"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- settings: left navigation item -->
   <Style x:Key="Nav" TargetType="RadioButton">
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
@@ -447,9 +475,12 @@ $sharedResources = @'
 '@
 
 # ------------------------------------------------------------------ settings + theme
-$script:AppVersion   = '0.4.3'
+$script:AppVersion   = '0.4.4'
+# GitHub repository that publishes the releases ("owner/repo"). Used by Settings > Check for updates.
+$script:UpdateRepo   = 'JCuijon/FasCertManager'
 $script:settingsFile = Join-Path $env:APPDATA 'FasCertManager\settings.json'
 $script:ThemeMode    = 'system'          # system | light | dark
+$script:AutoUpdateCheck = $true          # look for a new release when the app starts
 $script:activeOwner  = $null             # window that owns popups (main window or the settings window)
 $script:lastStatus   = $null
 
@@ -458,6 +489,7 @@ function Read-Settings {
         if (Test-Path $script:settingsFile) {
             $j = Get-Content $script:settingsFile -Raw | ConvertFrom-Json
             if ($j.theme -in 'system', 'light', 'dark') { $script:ThemeMode = [string]$j.theme }
+            if ($null -ne $j.checkUpdatesOnStart) { $script:AutoUpdateCheck = [bool]$j.checkUpdatesOnStart }
         }
     } catch { }
 }
@@ -465,7 +497,7 @@ function Save-Settings {
     try {
         $dir = Split-Path $script:settingsFile
         if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-        ConvertTo-Json -InputObject @{ theme = $script:ThemeMode } | Set-Content -Path $script:settingsFile -Encoding UTF8
+        ConvertTo-Json -InputObject @{ theme = $script:ThemeMode; checkUpdatesOnStart = $script:AutoUpdateCheck } | Set-Content -Path $script:settingsFile -Encoding UTF8
     } catch { }
 }
 
@@ -659,6 +691,30 @@ $mainXaml = @'
       </StackPanel>
       <ProgressBar x:Name="Progress" Grid.Column="1" Minimum="0" Maximum="100" Value="0" Visibility="Hidden" VerticalAlignment="Center"/>
     </Grid>
+
+    <!-- update notification -->
+    <Border x:Name="UpdateToast" Grid.RowSpan="4" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,46"
+            Visibility="Collapsed" MaxWidth="340" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}"
+            BorderThickness="1" CornerRadius="12" Padding="14,12">
+      <Border.Effect><DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.25"/></Border.Effect>
+      <Grid>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <Border Width="34" Height="34" CornerRadius="10" Background="{DynamicResource Sel}" VerticalAlignment="Top">
+          <TextBlock Style="{StaticResource Ico}" Text="&#xE896;" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center"/>
+        </Border>
+        <StackPanel Grid.Column="1" Margin="12,0,10,0">
+          <TextBlock Text="Update available" FontWeight="SemiBold"/>
+          <TextBlock x:Name="UpdToastText" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="BtnToastDownload" Style="{StaticResource BtnPrimary}" Padding="12,6" Content="Download"/>
+          </StackPanel>
+        </StackPanel>
+        <Button x:Name="BtnToastClose" Grid.Column="2" Style="{StaticResource Btn}" Padding="7,5" Background="Transparent"
+                BorderBrush="Transparent" VerticalAlignment="Top" ToolTip="Dismiss">
+          <TextBlock Style="{StaticResource Ico}" Text="&#xE711;" FontSize="11"/>
+        </Button>
+      </Grid>
+    </Border>
   </Grid>
 </Window>
 '@
@@ -666,7 +722,7 @@ $mainXaml = @'
 $window       = New-Window $mainXaml
 $ui = @{}
 foreach ($n in 'ServerLabel','BtnConnect','BtnRefresh','BtnSettings','AdminBanner','BtnElevate','BtnCloseBanner','SearchBox','SearchHint',
-               'CountLabel','Grid','MiShow','MiExport','MiDelete','EmptyState','EmptyText','StatusIcon','StatusText','Progress') {
+               'UpdateToast','UpdToastText','BtnToastDownload','BtnToastClose','CountLabel','Grid','MiShow','MiExport','MiDelete','EmptyState','EmptyText','StatusIcon','StatusText','Progress') {
     $ui[$n] = $window.FindName($n)
 }
 
@@ -1398,6 +1454,18 @@ $settingsXaml = @'
               </StackPanel>
               <Button x:Name="BtnShortcut" Grid.Column="1" Content="Create shortcut" Style="{StaticResource Btn}" MinWidth="110"/>
             </Grid>
+
+            <StackPanel Margin="0,24,0,0">
+              <TextBlock Text="Updates"/>
+              <TextBlock x:Name="UpdateText" Foreground="{DynamicResource Muted}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="BtnUpdate" Content="Check for updates" Style="{StaticResource Btn}" MinWidth="140"/>
+                <Button x:Name="BtnDownload" Style="{StaticResource BtnPrimary}" Margin="8,0,0,0" Visibility="Collapsed">
+                  <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Ico}" Text="&#xE896;" Margin="0,0,8,0"/><TextBlock Text="Download"/></StackPanel>
+                </Button>
+              </StackPanel>
+              <CheckBox x:Name="ChkAutoUpdate" Style="{StaticResource Switch}" Margin="0,16,0,0" Content="Check for updates when the app starts"/>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
 
@@ -1505,12 +1573,135 @@ function New-DesktopShortcut {
     catch { Show-Msg "Could not create the shortcut:`n`n$($_.Exception.Message)" 'Desktop shortcut' 'OK' 'Error' }
 }
 
+# ---- update check (GitHub releases) - only runs when the user clicks the button
+$script:updateUrl = $null
+$script:updateFetch = {
+    param($Repo)
+    $ErrorActionPreference = 'Stop'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    try { [Net.WebRequest]::DefaultWebProxy.Credentials = [Net.CredentialCache]::DefaultCredentials } catch { }
+    $r = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/latest" `
+            -Headers @{ 'User-Agent' = 'FasCertManager'; 'Accept' = 'application/vnd.github+json' } -TimeoutSec 15
+    $asset = $r.assets | Where-Object { $_.name -like '*.exe' -or $_.name -like '*.zip' } | Select-Object -First 1
+    [pscustomobject]@{
+        Tag   = [string]$r.tag_name
+        Page  = [string]$r.html_url
+        Asset = $(if ($asset) { [string]$asset.browser_download_url } else { $null })
+    }
+}
+
+function ConvertTo-Version([string]$text) {
+    if ($text -match '(\d+(\.\d+){0,3})') {
+        $parts = @($Matches[1] -split '\.')
+        while ($parts.Count -lt 2) { $parts += '0' }
+        try { return [version]($parts -join '.') } catch { return $null }
+    }
+    return $null
+}
+
+function Get-UpdateState($res) {
+    $latest = ConvertTo-Version $res.Tag
+    $cur    = ConvertTo-Version $script:AppVersion
+    [pscustomobject]@{
+        Latest = $latest
+        Cur    = $cur
+        Newer  = [bool]($latest -and $cur -and $latest -gt $cur)
+        Url    = $(if ($res.Asset) { $res.Asset } else { $res.Page })
+        Tag    = [string]$res.Tag
+    }
+}
+
+function Test-UpdateRepoConfigured {
+    # valid = "owner/repo"; the shipped placeholder starts with YOUR- and counts as not configured
+    return ($script:UpdateRepo -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$' -and $script:UpdateRepo -notlike 'YOUR-*')
+}
+
+function Show-UpdateToast($res) {
+    $st = Get-UpdateState $res
+    if (-not $st.Newer) { return }
+    $script:updateUrl = $st.Url
+    $ui.UpdToastText.Text = "Version $($st.Latest) is available (you have $($st.Cur))."
+    $ui.UpdateToast.Opacity = 0
+    $ui.UpdateToast.Visibility = 'Visible'
+    $dur  = [Windows.Duration]::new([TimeSpan]::FromMilliseconds(300))
+    $fade = [Windows.Media.Animation.DoubleAnimation]::new(0.0, 1.0, $dur)
+    $ui.UpdateToast.BeginAnimation([Windows.UIElement]::OpacityProperty, $fade)
+}
+
+function Show-UpdateResult($res, $err) {
+    $u = $script:setUI
+    if (-not $u -or -not $u.PageGeneral.IsLoaded) { return }       # settings window was closed meanwhile
+    $u.BtnUpdate.IsEnabled = $true
+    $u.BtnUpdate.Content = 'Check for updates'
+    $u.UpdateText.ToolTip = $null
+    if ($err) {
+        $m = [string]$err.Message
+        $u.UpdateText.Text = if ($m -match '404|Not Found') { 'No release found. The repository may be private or have no release yet' }
+                             elseif ($m -match '403|rate limit') { 'GitHub rate limit reached. Try again later' }
+                             else { 'Could not reach GitHub. Check your internet connection or proxy' }
+        $u.UpdateText.ToolTip = $m
+        return
+    }
+    $st = Get-UpdateState $res
+    if ($st.Newer) {
+        $u.UpdateText.Text = "Version $($st.Latest) is available (you have $($st.Cur))"
+        $script:updateUrl = $st.Url
+        $u.BtnDownload.Visibility = 'Visible'
+    }
+    elseif ($st.Latest -and $st.Cur) { $u.UpdateText.Text = "You are up to date (version $($st.Cur))" }
+    else { $u.UpdateText.Text = "Latest release: $($st.Tag)" }
+}
+
+$script:updRunning = $false
+$script:updSilent  = $false
+$script:updTimer = New-Object Windows.Threading.DispatcherTimer
+$script:updTimer.Interval = [TimeSpan]::FromMilliseconds(300)
+$script:updTimer.Add_Tick({
+    if (-not $script:updAsync.IsCompleted) { return }
+    $script:updTimer.Stop()
+    $err = $null; $res = $null
+    try { $res = @($script:updPs.EndInvoke($script:updAsync))[0] }
+    catch { $err = $_.Exception.InnerException; if (-not $err) { $err = $_.Exception } }
+    if (-not $err -and $script:updPs.Streams.Error.Count -gt 0) { $err = $script:updPs.Streams.Error[0].Exception }
+    $script:updPs.Dispose()
+    $script:updRunning = $false
+    if ($script:updSilent) { if (-not $err -and $res) { Show-UpdateToast $res } }   # startup check: stay quiet on errors
+    else { Show-UpdateResult $res $err }
+})
+
+# -Silent = automatic check at startup (shows the small box in the lower right corner only when a newer version exists)
+function Start-UpdateCheck([switch]$Silent) {
+    $u = $script:setUI
+    $uiOpen = [bool]($u -and $u.PageGeneral.IsLoaded)
+    if (-not (Test-UpdateRepoConfigured)) {
+        if (-not $Silent -and $uiOpen) { $u.UpdateText.Text = 'Update source is not configured. Set $script:UpdateRepo (owner/repo) at the top of the script' }
+        return
+    }
+    if (-not $Silent -and $uiOpen) {
+        $u.BtnUpdate.IsEnabled = $false
+        $u.BtnUpdate.Content = 'Checking...'
+        $u.BtnDownload.Visibility = 'Collapsed'
+        $u.UpdateText.ToolTip = $null
+        $u.UpdateText.Text = 'Contacting GitHub...'
+    }
+    if ($script:updRunning) {                       # a check is already running: let the manual click adopt its result
+        if (-not $Silent) { $script:updSilent = $false }
+        return
+    }
+    $script:updSilent  = [bool]$Silent
+    $script:updRunning = $true
+    $script:updPs = [powershell]::Create()
+    [void]$script:updPs.AddScript($script:updateFetch).AddArgument($script:UpdateRepo)
+    $script:updAsync = $script:updPs.BeginInvoke()
+    $script:updTimer.Start()
+}
+
 function Show-Settings {
     $dlg = New-Window $settingsXaml
     $dlg.Owner = $window
     $el = @{}
     foreach ($n in 'NavGeneral','NavAbout','PageGeneral','PageAbout','AcctText','ThemeHint','ThemeSystem','ThemeLight','ThemeDark',
-                   'HistText','BtnClearHist','BtnShortcut','AboutVersion','AboutRows','BtnCopyAbout') { $el[$n] = $dlg.FindName($n) }
+                   'HistText','BtnClearHist','BtnShortcut','AboutVersion','AboutRows','BtnCopyAbout','UpdateText','BtnUpdate','BtnDownload','ChkAutoUpdate') { $el[$n] = $dlg.FindName($n) }
     $script:setUI = $el
 
     $el.AcctText.Text = [Security.Principal.WindowsIdentity]::GetCurrent().Name + $(if ($script:IsAdmin) { '  -  running as administrator' } else { '  -  standard user (not elevated)' })
@@ -1519,6 +1710,7 @@ function Show-Settings {
     Update-HistoryText
 
     $script:settingsInit = $true
+    $el.ChkAutoUpdate.IsChecked = $script:AutoUpdateCheck
     switch ($script:ThemeMode) {
         'dark'  { $el.ThemeDark.IsChecked = $true }
         'light' { $el.ThemeLight.IsChecked = $true }
@@ -1546,6 +1738,16 @@ function Show-Settings {
         Update-HistoryText
     })
     $el.BtnShortcut.Add_Click({ New-DesktopShortcut })
+    $el.UpdateText.Text = "You are on version $($script:AppVersion)"
+    $el.BtnUpdate.Add_Click({ Start-UpdateCheck })
+    foreach ($evt in 'Checked', 'Unchecked') {
+        $el.ChkAutoUpdate."Add_$evt"({
+            if ($script:settingsInit) { return }
+            $script:AutoUpdateCheck = [bool]$script:setUI.ChkAutoUpdate.IsChecked
+            Save-Settings
+        })
+    }
+    $el.BtnDownload.Add_Click({ if ($script:updateUrl) { try { Start-Process $script:updateUrl } catch { } } })
     $el.BtnCopyAbout.Add_Click({
         Update-AboutRows
         [Windows.Clipboard]::SetText((($script:aboutPairs | ForEach-Object { "$($_[0]): $($_[1])" }) -join "`r`n"))
@@ -1560,6 +1762,11 @@ function Show-Settings {
 # ------------------------------------------------------------------ wire up events
 $ui.BtnRefresh.Add_Click({ Start-Refresh })
 $ui.BtnSettings.Add_Click({ Show-Settings })
+$ui.BtnToastClose.Add_Click({ $ui.UpdateToast.Visibility = 'Collapsed' })
+$ui.BtnToastDownload.Add_Click({
+    if ($script:updateUrl) { try { Start-Process $script:updateUrl } catch { } }
+    $ui.UpdateToast.Visibility = 'Collapsed'
+})
 $ui.BtnConnect.Add_Click({
     $r = Show-ConnectDialog
     if ($r) { $script:conn = $r; $ui.ServerLabel.Text = $r.Address; Start-Refresh }
@@ -1628,6 +1835,7 @@ $window.Add_ContentRendered({
         } catch { }
     }
     Start-Refresh
+    if ($script:AutoUpdateCheck) { Start-UpdateCheck -Silent }
 })
 $script:activeOwner = $window
 $themeTimer = New-Object Windows.Threading.DispatcherTimer
@@ -1639,6 +1847,6 @@ $themeTimer.Add_Tick({
     }
 })
 $themeTimer.Start()
-$window.Add_Closed({ $timer.Stop(); $themeTimer.Stop(); if ($script:ps) { $script:ps.Dispose() } })
+$window.Add_Closed({ $timer.Stop(); $themeTimer.Stop(); $script:updTimer.Stop(); if ($script:ps) { $script:ps.Dispose() } })
 
 [void]$window.ShowDialog()
