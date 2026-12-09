@@ -106,7 +106,7 @@ powershell.exe -STA -ExecutionPolicy Bypass -File .\FasCertManager.ps1 -Server f
 
 If you start it without `-STA` (for example by double-clicking), the script relaunches itself with the right apartment
 state automatically. To run without installing anything you can also build a standalone `.exe`, see
-[Building an executable](#building-an-executable).
+[Building an executable](#building-an-executable). Or download a prebuild `.exe` in the build folder.
 
 ---
 
@@ -320,6 +320,7 @@ Example `servers.json`:
 | File | Description |
 |---|---|
 | `Prod\FasCertManager.ps1` | The application |
+| `Build\prd\FasCertManager_v0.4.0.exe` | The application prebuild |
 | `Build-Exe.ps1` | Builds `FasCertManager.exe` with PS2EXE |
 | `Resources\Icon\FasCertManager.ico` | Multi-size application icon (16 to 256 px) |
 | `Resources\Icon\FasCertManager-icon.png` | 1024 px version of the icon |
