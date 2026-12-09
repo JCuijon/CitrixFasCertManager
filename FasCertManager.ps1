@@ -104,7 +104,7 @@ function Initialize-Fas {
 $sharedResources = @'
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <SolidColorBrush x:Key="Accent" Color="#2563EB"/>
+  <SolidColorBrush x:Key="Accent" Color="#0045db"/>
   <SolidColorBrush x:Key="Bg" Color="#F5F6F8"/>
   <SolidColorBrush x:Key="Card" Color="#FFFFFF"/>
   <SolidColorBrush x:Key="Line" Color="#E5E7EB"/>
